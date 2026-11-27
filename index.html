@@ -1477,7 +1477,13 @@ function onPieceClick(day) {
   openDay(day);
 }
 
-function topicUrl(path) { return path ? `${SUPABASE_URL}/storage/v1/object/public/${TOPIC_BUCKET}/${encodeURIComponent(path)}` : null; }
+// 기도제목 이미지 위치: 'topics/…'처럼 폴더가 있으면 이 사이트(GitHub)에 올린 파일, 주소(https://…)면 그대로,
+// 파일 이름만 있으면 Supabase 저장소(prayer-topics)에서 불러옴
+function topicUrl(path) {
+  if (!path) return null;
+  if (/^https?:\/\//.test(path) || path.includes('/')) return path;
+  return `${SUPABASE_URL}/storage/v1/object/public/${TOPIC_BUCKET}/${encodeURIComponent(path)}`;
+}
 function topicBlock(label, cls, path, done) {
   const box = h('div', { class: 'topic-img' });
   const ph = () => h('div', { class: 'topic-ph', html: `${ICON.img}<div>${label} 기도제목이<br>곧 올라올 예정이에요</div>` });
