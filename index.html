@@ -213,6 +213,19 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 .pz-outline{fill:rgba(20,22,58,.18);stroke:rgba(255,255,255,.42);stroke-width:2.2;stroke-linejoin:round}
 .pz-outline.missed{fill:rgba(255,201,92,.07);stroke:rgba(255,214,140,.75);stroke-dasharray:10 8}
 .pz-outline.partial{fill:rgba(108,126,224,.22);stroke:rgba(220,226,251,.9)}
+.pz-outline.mk{fill:rgba(255,215,120,.16);stroke:var(--gold);stroke-width:3.2;stroke-dasharray:14 9;animation:mkdash 2.4s linear infinite}
+@keyframes mkdash{to{stroke-dashoffset:-46}}
+.pz-label.mk{font-family:var(--font);font-weight:800;font-size:26px;fill:var(--gold);opacity:1}
+.event-box{margin-top:14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#FFF3D3,#F1ECFF);border:1px solid rgba(200,138,46,.28)}
+.event-box b.t{display:block;font-size:15px;color:#7A4E00;margin-bottom:4px}
+.event-box p{margin:0 0 12px;font-size:13.5px;color:var(--ink-2)}
+.event-box .btn{height:44px}
+.event-note{margin:12px 2px 0;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.mk-list{display:grid;gap:8px}
+.mk-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#E4E2F0);background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mk-item b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--indigo);min-width:64px}
+.mk-item span{flex:1;font-size:13.5px;color:var(--ink-2);font-weight:600}
+.mk-item i{font-style:normal;color:var(--gold);font-weight:800}
 .pz-done-edge{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}
 .pz-glow{fill:rgba(255,215,120,.12);stroke:var(--gold);stroke-width:7;stroke-linejoin:round;pointer-events:none;animation:glow 1.8s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:1;stroke-width:7}50%{opacity:.55;stroke-width:11}}
@@ -936,6 +949,7 @@ const S = {
   me: null,             // {id, username, name, campus, family, department, entry_year, is_admin}
   days: [],             // prayer_days
   logs: new Set(),      // "day:region"
+  makeup: new Map(),    // 일요일 이벤트로 채운 날: day → 그 일요일 날짜
   stats: {},            // day -> count
   section: 'journey',
   scope: 'me', feedPage: 0, feedDone: false, feedLoading: false,
@@ -1406,17 +1420,34 @@ function dayStatus(d) {
 }
 const todayDay = () => { const t = kstToday(); const x = S.days.find(d => d.pray_date === t); return x ? x.day : null; };
 
+/* 일요일 이벤트: 일요일마다 놓친 조각 중 한 곳을 골라 채울 수 있음 (Day 1 = 11/28 토요일 → 일요일은 Day 2·9·16·23·30) */
+const isSunday = s => new Date(toUTC(s)).getUTCDay() === 0;
+const missedDays = () => S.days.filter(d => ['missed', 'partial'].includes(dayStatus(d.day))).map(d => d.day);
+function makeupPicked() { const t = kstToday(); for (const [d, on] of S.makeup) if (on === t) return d; return null; }
+const makeupLeft = () => isSunday(kstToday()) && makeupPicked() === null;
+function canMakeup(day) {
+  if (!isSunday(kstToday()) || !['missed', 'partial'].includes(dayStatus(day))) return false;
+  const picked = makeupPicked(); return picked === null || picked === day;
+}
+function nextSunday() { // 오늘 이후 첫 일요일 (기도 여정 안에서만)
+  const t = kstToday(), last = S.days.length ? S.days[S.days.length - 1].pray_date : null;
+  const d = new Date(toUTC(t)); d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7 || 7));
+  const s = d.toISOString().slice(0, 10);
+  return last && s <= last ? s : null;
+}
+
 let journeyLoaded = false;
 async function loadJourney() {
   if (!journeyLoaded) renderPuzzle(); // 첫 진입 시 빈 퍼즐 먼저
   const [daysRes, logsRes, statsRes] = await Promise.all([
     S.days.length ? { data: S.days } : sb.from('prayer_days').select('day,pray_date,gyeongin_image,incheon_image,memo').order('day'),
-    sb.from('prayer_logs').select('day,region'),
+    sb.from('prayer_logs').select('day,region,makeup_on'),
     sb.rpc('prayer_day_stats'),
   ]);
   if (daysRes.data) S.days = daysRes.data;
   if (!PREVIEW || !journeyLoaded) {
     S.logs = new Set((logsRes.data || []).map(l => `${l.day}:${l.region}`));
+    S.makeup = new Map((logsRes.data || []).filter(l => l.makeup_on).map(l => [l.day, l.makeup_on]));
     if (PREVIEW) loadPreviewLogs();
   }
   S.stats = Object.fromEntries((statsRes.data || []).map(s => [s.day, Number(s.prayed_count)]));
@@ -1452,7 +1483,9 @@ function renderPuzzle(snapDay = null) {
       g.append(inner, svgEl('path', { d: p.d, class: 'pz-done-edge' }));
       gDone.append(g);
     } else {
-      gOutline.append(svgEl('path', { d: p.d, class: 'pz-outline ' + (st === 'missed' ? 'missed' : st === 'partial' ? 'partial' : '') }));
+      const mkOn = (st === 'missed' || st === 'partial') && canMakeup(day);
+      gOutline.append(svgEl('path', { d: p.d, class: 'pz-outline ' + (st === 'missed' ? 'missed' : st === 'partial' ? 'partial' : '') + (mkOn ? ' mk' : '') }));
+      if (mkOn) { const mt = svgEl('text', { x: p.cx, y: p.cy + 76, class: 'pz-label mk' }); mt.textContent = '🎁 채우기'; gGlow.append(mt); }
       const n = svgEl('text', { x: p.cx, y: p.cy + 10, class: 'pz-label n' + (st === 'locked' ? ' locked' : '') }); n.textContent = day;
       const dl = svgEl('text', { x: p.cx, y: p.cy + 42, class: 'pz-label d' + (st === 'locked' ? ' locked' : '') }); dl.textContent = info ? shortDate(info.pray_date) : '';
       gOutline.append(n, dl);
@@ -1504,22 +1537,33 @@ function openDay(day) {
     const gDone = S.logs.has(day + ':gyeongin'), iDone = S.logs.has(day + ':incheon');
     const st = dayStatus(day);
     const admin = S.me.is_admin;
-    const closed = (st === 'missed' || st === 'partial') && !admin; // 놓친 날은 다시 맞출 수 없음
-    const badge = st === 'done' ? h('span', { class: 'badge b-ok' }, '✓ 조각 완성')
+    const makeup = canMakeup(day); // 일요일 이벤트로 채우는 중
+    const closed = (st === 'missed' || st === 'partial') && !admin && !makeup; // 놓친 날은 일요일 이벤트로만
+    const ns = nextSunday(), picked = makeupPicked();
+    const badge = st === 'done' ? h('span', { class: 'badge b-ok' }, S.makeup.has(day) ? '✓ 조각 완성 · 일요일 이벤트' : '✓ 조각 완성')
       : st === 'today' ? h('span', { class: 'badge b-gold' }, '오늘의 조각')
       : st === 'locked' ? h('span', { class: 'badge b-peri' }, '🔑 관리자 테스트 · 아직 열리지 않은 날')
+      : makeup ? h('span', { class: 'badge b-gold' }, '🎁 일요일 이벤트 · 놓친 조각 채우기')
       : admin ? h('span', { class: 'badge b-peri' }, '🔑 관리자 테스트 · 지난 날')
-      : h('span', { class: 'badge b-gray' }, '놓친 날 · 이 조각은 다시 맞출 수 없어요');
+      : h('span', { class: 'badge b-gray' }, '놓친 날');
+    const closedHint = isSunday(kstToday()) && picked !== null
+      ? `이번 일요일 이벤트는 DAY ${picked} 조각에 썼어요.` + (ns ? ` ${fmtDate(ns, false)} 일요일에 또 한 곳을 채울 수 있어요.` : '')
+      : ns ? `놓친 조각은 일요일(${fmtDate(ns, false)})에 이벤트로 한 곳을 골라 채울 수 있어요. 기도제목은 계속 볼 수 있어요.`
+      : '기도 기간이 지난 날이에요. 기도제목은 계속 볼 수 있어요.';
+    const openHint = makeup
+      ? (picked === day ? '이번 일요일 이벤트로 고른 조각이에요. 두 지구 모두 기도완료를 누르면 조각이 맞춰져요.'
+        : '일요일 이벤트! 놓친 조각 중 한 곳만 골라 오늘 채울 수 있어요. 두 지구 모두 기도완료를 누르면 조각이 맞춰져요.')
+      : '두 지구 모두 기도완료를 누르면 퍼즐 조각이 맞춰져요. ' + (ns ? '오늘이 지나면 일요일 이벤트로만 채울 수 있어요!' : '오늘이 지나면 다시 맞출 수 없어요!');
     const body = h('div', {},
       h('div', { style: 'margin:-2px 0 14px' }, badge),
       info.memo ? h('p', { style: 'margin:0 0 14px;color:var(--ink-2)' }, info.memo) : null,
       topicBlock('경인지구', 'gi', info.gyeongin_image, gDone),
       topicBlock('인천지구', 'ic', info.incheon_image, iDone),
       h('p', { class: 'hint', style: 'text-align:center;margin:4px 0 0' },
-        closed ? '기도 기간이 지난 날이에요. 기도제목은 계속 볼 수 있어요.' : '두 지구 모두 기도완료를 누르면 퍼즐 조각이 맞춰져요. 오늘이 지나면 다시 맞출 수 없어요!'));
+        closed ? closedHint : openHint));
     const mk = (region, label, done, cls) => {
       const b = h('button', { class: `btn btn-primary pray-btn ${cls}` + (done ? ' done' : '') }, done ? h('span', { html: ICON.check }) : null, done ? `${label} 완료` : `${label} 기도완료`);
-      if (done) b.disabled = true; else b.onclick = () => completePrayer(day, region, b, render);
+      if (done) b.disabled = true; else b.onclick = () => completePrayer(day, region, b, render, makeup);
       return b;
     };
     const head = `DAY ${String(day).padStart(2, '0')}`;
@@ -1535,18 +1579,24 @@ function openDay(day) {
   render();
 }
 
-async function completePrayer(day, region, btn, rerender) {
+async function completePrayer(day, region, btn, rerender, makeup = false) {
+  // 일요일 이벤트로 처음 고를 때는 한 번 확인 (일요일마다 한 곳만)
+  if (makeup && makeupPicked() === null) {
+    const ok = await dialog({ title: `DAY ${day} 조각을 채울까요?`, message: '일요일 이벤트는 놓친 조각 중 한 곳만 고를 수 있어요.\n고른 뒤에는 다른 조각으로 바꿀 수 없어요.', ok: '이 조각 채우기', cancel: '다시 고르기' });
+    if (!ok) return;
+  }
   setBusy(btn, true);
   const wasDone = isDone(day);
+  const today = kstToday();
   if (PREVIEW) {
-    S.logs.add(`${day}:${region}`); savePreviewLogs();
+    S.logs.add(`${day}:${region}`); if (makeup) S.makeup.set(day, today); savePreviewLogs();
   } else {
-    const { error } = await sb.from('prayer_logs').insert({ day, region });
+    const { error } = await sb.from('prayer_logs').insert(makeup ? { day, region, makeup_on: today } : { day, region });
     if (error && error.code === '42501') {
-      await Sheet.close(); toast('날짜가 바뀌어 이 조각은 더 이상 맞출 수 없어요'); loadJourney(); return;
+      await Sheet.close(); toast(makeup ? '이 조각은 이번 일요일 이벤트로 채울 수 없어요' : '날짜가 바뀌어 이 조각은 더 이상 맞출 수 없어요'); loadJourney(); return;
     }
     if (error && error.code !== '23505') { setBusy(btn, false); return toast('저장하지 못했어요. 다시 시도해 주세요'); }
-    S.logs.add(`${day}:${region}`);
+    S.logs.add(`${day}:${region}`); if (makeup) S.makeup.set(day, today);
   }
   if (!wasDone && isDone(day)) {
     S.stats[day] = (S.stats[day] || 0) + 1;
@@ -1554,7 +1604,7 @@ async function completePrayer(day, region, btn, rerender) {
     renderPuzzle(day); renderJourneyCards();
     $('#puzzleFrame').scrollIntoView({ behavior: 'smooth', block: 'center' });
     const n = S.days.filter(d => isDone(d.day)).length;
-    setTimeout(() => toast(n === 30 ? '🎉 30조각 퍼즐을 모두 완성했어요!' : `DAY ${day} 퍼즐 조각이 맞춰졌어요 ✨`, 3000), 350);
+    setTimeout(() => toast(n === 30 ? '🎉 30조각 퍼즐을 모두 완성했어요!' : makeup ? `🎁 놓쳤던 DAY ${day} 조각을 채웠어요!` : `DAY ${day} 퍼즐 조각이 맞춰졌어요 ✨`, 3000), 350);
   } else {
     rerender(); toast(region === 'gyeongin' ? '경인지구 기도완료 🙏' : '인천지구 기도완료 🙏');
   }
@@ -1577,7 +1627,7 @@ async function resetMyPuzzle() {
     const { error } = await sb.from('prayer_logs').delete().eq('user_id', S.me.id);
     if (error) return toast('리셋하지 못했어요. 다시 시도해 주세요');
   }
-  S.logs.clear(); savePreviewLogs();
+  S.logs.clear(); S.makeup.clear(); savePreviewLogs();
   const st = await sb.rpc('prayer_day_stats');
   S.stats = Object.fromEntries((st.data || []).map(x => [x.day, Number(x.prayed_count)]));
   renderPuzzle(); renderJourneyCards();
@@ -1702,15 +1752,47 @@ function renderJourneyCards() {
       h('p', {}, st === 'done' ? '내일도 함께 기도해요!' : `경인지구 ${g ? '✓' : '○'} · 인천지구 ${i ? '✓' : '○'}  오늘 안에 두 지구 모두 기도해야 조각이 맞춰져요.`),
       h('button', { class: 'btn btn-primary btn-block today-btn', onclick: () => openDay(tDay) }, st === 'done' ? '오늘 기도제목 다시 보기' : '오늘의 기도제목 보기'),
       h('div', { class: 'together' }, h('span', { style: 'font-size:22px' }, '🙏'), h('span', {}, '오늘 ', h('b', {}, `${S.stats[tDay] || 0}명`), '이 함께 기도를 완료했어요')));
+    renderMakeupEvent(card);
   } else {
     card.append(h('h3', {}, '수련회에서 만나요!'), h('p', {}, `30일 동안 ${doneCount}개의 조각을 맞췄어요. 길이 없는 곳에 길을 만드시는 하나님을 기대해요!`));
   }
 }
 
+// 일요일 이벤트 안내 (오늘 카드 아래)
+function renderMakeupEvent(card) {
+  const missed = missedDays(), picked = makeupPicked(), ns = nextSunday();
+  if (!isSunday(kstToday())) {
+    if (missed.length && ns) card.append(h('p', { class: 'event-note' }, `🎁 놓친 조각 ${missed.length}개 · 일요일(${fmtDate(ns, false)})에 한 곳을 골라 채울 수 있어요`));
+    return;
+  }
+  let t, msg, btn = null;
+  if (picked !== null && isDone(picked)) {
+    t = '🎁 일요일 이벤트 완료'; msg = `이번 일요일 이벤트로 놓쳤던 DAY ${picked} 조각을 채웠어요.` + (ns ? ` 다음 일요일(${fmtDate(ns, false)})에 또 만나요!` : '');
+  } else if (picked !== null) {
+    t = '🎁 일요일 이벤트 진행 중'; msg = `DAY ${picked} 조각을 고르셨어요. 남은 지구도 기도완료를 눌러 조각을 채워 주세요.`;
+    btn = h('button', { class: 'btn btn-primary btn-block', onclick: () => openDay(picked) }, `DAY ${picked} 이어서 기도하기`);
+  } else if (missed.length) {
+    t = '🎁 일요일 이벤트'; msg = `오늘은 놓친 조각 ${missed.length}개 중 한 곳을 골라 다시 채울 수 있어요. 퍼즐에서 반짝이는 빈 조각을 눌러도 돼요.`;
+    btn = h('button', { class: 'btn btn-primary btn-block', onclick: openMakeupPicker }, '채울 조각 고르기');
+  } else return; // 놓친 조각이 없으면 안내하지 않음
+  card.append(h('div', { class: 'event-box' }, h('b', { class: 't' }, t), h('p', {}, msg), btn));
+}
+function openMakeupPicker() {
+  const list = h('div', { class: 'mk-list' });
+  missedDays().forEach(d => {
+    const info = dayInfo(d), g = S.logs.has(d + ':gyeongin'), i = S.logs.has(d + ':incheon');
+    list.append(h('button', { class: 'mk-item', onclick: async () => { await Sheet.close(); openDay(d); } },
+      h('b', {}, `DAY ${String(d).padStart(2, '0')}`),
+      h('span', {}, fmtDate(info.pray_date) + (g || i ? ` · ${g ? '경인' : '인천'}지구는 기도완료` : '')),
+      h('i', {}, '채우기 →')));
+  });
+  Sheet.show({ title: '채울 조각 고르기', sub: '일요일마다 놓친 조각 중 한 곳만 고를 수 있어요', body: list });
+}
+
 /* 미리보기 모드 (?preview=2026-12-05) — 기록은 이 기기에만 임시 저장 */
 function previewKey() { return 'gp-preview-' + (S.me ? S.me.id : ''); }
-function loadPreviewLogs() { try { JSON.parse(localStorage.getItem(previewKey()) || '[]').forEach(k => S.logs.add(k)); } catch (e) {} }
-function savePreviewLogs() { try { localStorage.setItem(previewKey(), JSON.stringify([...S.logs])); } catch (e) {} }
+function loadPreviewLogs() { try { JSON.parse(localStorage.getItem(previewKey()) || '[]').forEach(k => S.logs.add(k)); JSON.parse(localStorage.getItem(previewKey() + '-mk') || '[]').forEach(([d, on]) => S.makeup.set(d, on)); } catch (e) {} }
+function savePreviewLogs() { try { localStorage.setItem(previewKey(), JSON.stringify([...S.logs])); localStorage.setItem(previewKey() + '-mk', JSON.stringify([...S.makeup])); } catch (e) {} }
 if (PREVIEW) {
   const b = $('#previewBanner'); b.hidden = false;
   b.innerHTML = `👀 미리보기 모드 · 오늘을 <b>${PREVIEW}</b>로 가정해요. 기도완료 기록은 저장되지 않아요.`;
