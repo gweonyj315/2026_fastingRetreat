@@ -594,13 +594,13 @@ body.typing .fab-help{opacity:0;pointer-events:none;transform:scale(.6)}
   max-width:calc(100% - 236px);pointer-events:none}
 .topbar .logo b,.topbar .logo span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:430px){.topbar .logo b{font-size:clamp(15px,4.6vw,22px)}}
-.theme-btn{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--indigo);
+.theme-btn{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#E09A1C;
   background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.9);transition:transform .15s,background .3s,color .3s}
 .theme-btn:active{transform:scale(.9)}
 .theme-btn svg{grid-area:1/1;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s}
-.theme-btn .i-sun{opacity:0;transform:rotate(-90deg) scale(.4)}
-html[data-theme=dark] .theme-btn .i-moon{opacity:0;transform:rotate(90deg) scale(.4)}
-html[data-theme=dark] .theme-btn .i-sun{opacity:1;transform:none}
+.theme-btn .i-moon{opacity:0;transform:rotate(-90deg) scale(.4)}
+html[data-theme=dark] .theme-btn .i-sun{opacity:0;transform:rotate(90deg) scale(.4)}
+html[data-theme=dark] .theme-btn .i-moon{opacity:1;transform:none}
 html.theme-anim,html.theme-anim *{transition:background-color .35s,border-color .35s,color .35s!important}
 
 /* ---------- 다크 모드 (포스터의 밤하늘) ---------- */
@@ -632,7 +632,7 @@ html[data-theme=dark] .tabs{background:var(--surf)}
 html[data-theme=dark] .tabs button.on{background:var(--surf-3);color:var(--indigo)}
 html[data-theme=dark] .topbar{background:linear-gradient(180deg,rgba(17,19,53,.94),rgba(17,19,53,.74))}
 html[data-theme=dark] .theme-btn,html[data-theme=dark] .bell-btn,html[data-theme=dark] .me-btn,html[data-theme=dark] .pv-back{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
-html[data-theme=dark] .theme-btn{color:#FFD58A}
+html[data-theme=dark] .theme-btn{color:#D9DDFF}
 html[data-theme=dark] .bell-btn.has-new::after{box-shadow:0 0 0 2px #171A47}
 html[data-theme=dark] .nav{background:linear-gradient(180deg,rgba(40,44,100,.6),rgba(28,31,76,.5));border-color:rgba(255,255,255,.12);box-shadow:0 14px 34px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
 html[data-theme=dark] .nav button{text-shadow:none}
@@ -767,7 +767,7 @@ html[data-theme=dark] .rf-a .lb{color:var(--peri-strong)}
 <!-- ================= 앱 ================= -->
 <div id="app" hidden>
   <header class="topbar">
-    <button class="theme-btn" id="themeBtn" aria-label="다크 모드로 바꾸기" title="다크 모드로 바꾸기">
+    <button class="theme-btn" id="themeBtn" aria-label="지금 밝은 모드 · 눌러서 다크 모드로" title="지금 밝은 모드 · 눌러서 다크 모드로">
       <svg class="i-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
       <svg class="i-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
     </button>
@@ -951,7 +951,7 @@ function applyTheme(dark, animate = false) {
   if (animate) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 450); }
   if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark ? '#111335' : '#CFE2F7';
-  const b = $('#themeBtn'); if (b) { const t = dark ? '밝은 모드로 바꾸기' : '다크 모드로 바꾸기'; b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', dark); }
+  const b = $('#themeBtn'); if (b) { const t = dark ? '지금 다크 모드 · 눌러서 밝은 모드로' : '지금 밝은 모드 · 눌러서 다크 모드로'; b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', dark); }
 }
 applyTheme(document.documentElement.dataset.theme === 'dark');
 $('#themeBtn').onclick = () => {
