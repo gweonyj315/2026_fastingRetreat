@@ -8,6 +8,7 @@
 <meta property="og:title" content="2026 경인금식수련회 기도앱">
 <meta property="og:description" content="No way? God's Way! — 30일 기도 여정에 함께해요">
 <meta name="theme-color" content="#CFE2F7">
+<script>try{if(localStorage.getItem('gp-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#111335'}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -51,6 +52,9 @@
   --nav-h:68px;
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
   --display:"Anton","Pretendard Variable",sans-serif;
+  --fill-strong:#2F2A7E;   /* 버튼·선택 바탕 (흰 글씨용) */
+  --fill-strong-2:#3D3796;
+  color-scheme:light;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -71,8 +75,8 @@ a{color:var(--indigo)}
   font-weight:700;font-size:16px;transition:transform .12s ease,background .2s,opacity .2s;user-select:none}
 .btn:active{transform:scale(.97)}
 .btn[disabled]{opacity:.5;pointer-events:none}
-.btn-primary{background:var(--indigo);color:#fff;box-shadow:0 8px 20px -10px rgba(47,42,126,.8)}
-.btn-primary:hover{background:var(--indigo-2)}
+.btn-primary{background:var(--fill-strong);color:#fff;box-shadow:0 8px 20px -10px rgba(47,42,126,.8)}
+.btn-primary:hover{background:var(--fill-strong-2)}
 .btn-soft{background:var(--peri-soft);color:var(--indigo)}
 .btn-ghost{background:rgba(255,255,255,.7);color:var(--indigo);border:1px solid var(--line)}
 .btn-block{width:100%}
@@ -184,7 +188,7 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 .nav button{border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-2);font-size:12px;font-weight:700;transition:background .25s,color .25s;text-shadow:0 1px 2px rgba(255,255,255,.6)}
 .nav button.on{text-shadow:none}
 .nav button svg{width:24px;height:24px}
-.nav button.on{background:var(--indigo);color:#fff;box-shadow:0 6px 16px -6px rgba(47,42,126,.9)}
+.nav button.on{background:var(--fill-strong);color:#fff;box-shadow:0 6px 16px -6px rgba(47,42,126,.9)}
 
 /* ---------- 섹션 1: 기도 여정(퍼즐) ---------- */
 .journey{display:flex;flex-direction:column;gap:14px}
@@ -282,7 +286,7 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 .topic{margin-bottom:18px}
 .topic-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15.5px;margin-bottom:10px}
 .topic-h .dot{width:10px;height:10px;border-radius:50%}
-.dot.gi{background:var(--indigo)}.dot.ic{background:var(--peri)}
+.dot.gi{background:var(--fill-strong)}.dot.ic{background:var(--peri)}
 .topic-img{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);min-height:120px}
 .topic-img img{display:block;width:100%;height:auto;cursor:zoom-in}
 .topic-ph{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;
@@ -313,16 +317,16 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 
 /* ---------- 섹션 2: 기도제목 ---------- */
 .fab{position:fixed;z-index:31;right:max(16px,calc((100vw - 1120px) / 2 + 16px));bottom:calc(var(--nav-h) + 28px + var(--safe-b));
-  height:60px;min-width:60px;padding:0 18px;border-radius:30px;background:var(--indigo);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
+  height:60px;min-width:60px;padding:0 18px;border-radius:30px;background:var(--fill-strong);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
   font-weight:800;font-size:15px;box-shadow:0 12px 26px -8px rgba(47,42,126,.75),0 0 0 4px rgba(255,255,255,.55);transition:transform .15s,background .2s;animation:fabIn .3s cubic-bezier(.2,1.3,.4,1)}
-.fab:hover{background:var(--indigo-2)}
+.fab:hover{background:var(--fill-strong-2)}
 .fab:active{transform:scale(.92)}
 .fab .fab-label{display:none}
 @keyframes fabIn{from{transform:scale(.6);opacity:0}}
 #sec-prayers{padding-bottom:84px}
 @media (min-width:640px){.fab{padding:0 22px 0 18px}.fab .fab-label{display:inline}}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:calc(62px + var(--safe-t));z-index:10;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.seg-fill{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 3);border-radius:12px;background:var(--indigo);transition:width .42s cubic-bezier(.3,1.25,.5,1);pointer-events:none}
+.seg-fill{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 3);border-radius:12px;background:var(--fill-strong);transition:width .42s cubic-bezier(.3,1.25,.5,1);pointer-events:none}
 .seg button{position:relative;z-index:1;transition:color .3s;height:42px;border-radius:12px;font-weight:700;color:var(--ink-3);font-size:14.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
 .seg button small{font-size:11px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 .seg button.in{color:rgba(255,255,255,.78)}
@@ -408,6 +412,7 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 .pi-ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--peri-soft);display:grid;place-items:center;font-size:21px}
 .pi-tx{flex:1;min-width:0}
 .pi-tx b{display:flex;align-items:center;gap:6px;font-size:15.5px;color:var(--ink)}
+.pi-tx b .badge{flex:none;white-space:nowrap}
 .pi-tx span{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pi-chev{flex:none;color:var(--ink-3)}
 .post-view{animation:fadeUp .3s ease}
@@ -421,12 +426,12 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 .pv-card p+p{margin-top:8px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
 .steps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
-.steps li::before{counter-increment:st;content:counter(st);flex:none;width:26px;height:26px;margin-top:-1px;border-radius:50%;background:var(--indigo);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.steps li::before{counter-increment:st;content:counter(st);flex:none;width:26px;height:26px;margin-top:-1px;border-radius:50%;background:var(--fill-strong);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
 .steps b{color:var(--ink)}
 .tips{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;color:var(--ink-2)}
 .tips b{color:var(--ink)}
 .rf-q{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:15px;font-weight:800;color:var(--ink);line-height:1.45}
-.rf-q .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-size:13px;margin-top:-1px}
+.rf-q .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--fill-strong);color:#fff;display:grid;place-items:center;font-size:13px;margin-top:-1px}
 .rf-q small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-top:2px}
 .rf-field+.rf-field{margin-top:18px}
 .rf-field textarea.input{min-height:120px}
@@ -436,7 +441,7 @@ main{max-width:1120px;margin:0 auto;padding:6px 16px calc(var(--nav-h) + 40px + 
 .rf-tools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
 .rf-tools .chips::-webkit-scrollbar{display:none}
 .rf-tools .chip{flex:none}
-.rf-tools .chip.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.rf-tools .chip.on{background:var(--fill-strong);color:#fff;border-color:var(--fill-strong)}
 .rf-count{margin:10px 2px 0;font-size:13px;font-weight:700;color:var(--ink-3)}
 .rf-item{padding:16px;margin-top:10px}
 .rf-item.mine{box-shadow:inset 0 0 0 2px var(--peri)}
@@ -582,6 +587,91 @@ body.typing .fab-help{opacity:0;pointer-events:none;transform:scale(.6)}
 }
 @media (min-width:1100px){ .feed{grid-template-columns:1fr 1fr 1fr} }
 @media (max-width:360px){ .react .lbl{display:none} .nav button{font-size:11px} }
+
+/* ---------- 헤더: 왼쪽 테마 버튼 · 가운데 로고 ---------- */
+.topbar{position:sticky}
+.topbar .logo{position:absolute;left:50%;top:var(--safe-t);bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  max-width:calc(100% - 236px);pointer-events:none}
+.topbar .logo b,.topbar .logo span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){.topbar .logo b{font-size:clamp(15px,4.6vw,22px)}}
+.theme-btn{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--indigo);
+  background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.9);transition:transform .15s,background .3s,color .3s}
+.theme-btn:active{transform:scale(.9)}
+.theme-btn svg{grid-area:1/1;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.theme-btn .i-sun{opacity:0;transform:rotate(-90deg) scale(.4)}
+html[data-theme=dark] .theme-btn .i-moon{opacity:0;transform:rotate(90deg) scale(.4)}
+html[data-theme=dark] .theme-btn .i-sun{opacity:1;transform:none}
+html.theme-anim,html.theme-anim *{transition:background-color .35s,border-color .35s,color .35s!important}
+
+/* ---------- 다크 모드 (포스터의 밤하늘) ---------- */
+html[data-theme=dark]{color-scheme:dark;
+  --indigo:#B4BBFF;--indigo-2:#C9CEFF;--fill-strong:#545CDA;--fill-strong-2:#6870E8;
+  --peri:#8E9BF0;--peri-strong:#A6B0FF;--peri-soft:#2A2F6E;--sky:#191C48;--sky-2:#252A62;--lav:#2A2558;
+  --ink:#ECEBFF;--ink-2:#BABCDD;--ink-3:#9598C2;--line:rgba(190,196,255,.13);--card:rgba(29,31,72,.84);
+  --ok:#5CC39B;--danger:#FF7D86;
+  --shadow:0 10px 30px -12px rgba(0,0,0,.65);--shadow-sm:0 4px 14px -6px rgba(0,0,0,.55);
+  --surf:#1C1F4C;--surf-2:#252960;--surf-3:#2E3270}
+html[data-theme=dark] body{background:linear-gradient(180deg,#111335 0%,#171A47 40%,#1D1A4A 72%,#221B45 100%) fixed}
+html[data-theme=dark] #splash{background:linear-gradient(180deg,#111335,#1D1A4A)}
+html[data-theme=dark] #auth .veil{background:linear-gradient(180deg,rgba(17,19,53,.6),rgba(23,26,71,.92) 60%,#1D1A4A)}
+html[data-theme=dark] .card{border-color:rgba(255,255,255,.07)}
+html[data-theme=dark] .btn-primary{box-shadow:0 8px 20px -10px rgba(0,0,0,.7)}
+html[data-theme=dark] .btn-ghost{background:rgba(255,255,255,.06)}
+html[data-theme=dark] .input,html[data-theme=dark] .picker-btn,html[data-theme=dark] .picker-list{background-color:var(--surf);border-color:rgba(190,196,255,.18)}
+html[data-theme=dark] .input:disabled,html[data-theme=dark] .picker.disabled .picker-btn{background-color:#171939;border-color:rgba(190,196,255,.08)}
+html[data-theme=dark] .input:disabled::placeholder{color:#6E7099}
+html[data-theme=dark] .picker-opt:hover{background:var(--surf-2)}
+html[data-theme=dark] .chip{background:var(--surf);border-color:rgba(190,196,255,.16)}
+html[data-theme=dark] .b-ok,html[data-theme=dark] .pray-btn.done{background:rgba(92,195,155,.16);color:#7FD8B3}
+html[data-theme=dark] .b-gold,html[data-theme=dark] .notice-chip{background:rgba(255,201,92,.16);color:#FFD58A}
+html[data-theme=dark] .b-gray{background:rgba(255,255,255,.08);color:#B4B6D4}
+html[data-theme=dark] .form-err,html[data-theme=dark] .kick-btn{background:rgba(255,125,134,.14);color:#FF9AA1}
+html[data-theme=dark] .spinner.dark{border-color:rgba(180,187,255,.2);border-top-color:var(--indigo)}
+html[data-theme=dark] .skeleton{background:linear-gradient(90deg,#1F2250 0%,#2A2E66 50%,#1F2250 100%);background-size:200% 100%}
+html[data-theme=dark] .tabs{background:var(--surf)}
+html[data-theme=dark] .tabs button.on{background:var(--surf-3);color:var(--indigo)}
+html[data-theme=dark] .topbar{background:linear-gradient(180deg,rgba(17,19,53,.94),rgba(17,19,53,.74))}
+html[data-theme=dark] .theme-btn,html[data-theme=dark] .bell-btn,html[data-theme=dark] .me-btn,html[data-theme=dark] .pv-back{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+html[data-theme=dark] .theme-btn{color:#FFD58A}
+html[data-theme=dark] .bell-btn.has-new::after{box-shadow:0 0 0 2px #171A47}
+html[data-theme=dark] .nav{background:linear-gradient(180deg,rgba(40,44,100,.6),rgba(28,31,76,.5));border-color:rgba(255,255,255,.12);box-shadow:0 14px 34px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme=dark] .nav button{text-shadow:none}
+html[data-theme=dark] .nav button.on{box-shadow:0 6px 16px -6px rgba(0,0,0,.8)}
+html[data-theme=dark] .seg,html[data-theme=dark] .rf-tools{background:rgba(28,31,76,.72);border-color:rgba(255,255,255,.1)}
+html[data-theme=dark] .seg button.in{color:rgba(255,255,255,.82)}
+html[data-theme=dark] .dday,html[data-theme=dark] .toast,html[data-theme=dark] .preview-banner{background:#2E3270}
+html[data-theme=dark] .progress,html[data-theme=dark] .prog-row .bar{background:rgba(255,255,255,.1)}
+html[data-theme=dark] .event-box{background:linear-gradient(135deg,rgba(255,201,92,.14),rgba(108,126,224,.14));border-color:rgba(255,201,92,.25)}
+html[data-theme=dark] .event-box b.t{color:#FFD58A}
+html[data-theme=dark] .mk-item,html[data-theme=dark] .stat,html[data-theme=dark] .action-list button,html[data-theme=dark] .bank-guide .g{background:var(--surf)}
+html[data-theme=dark] .together,html[data-theme=dark] .push-nudge,html[data-theme=dark] .gift-head{background:linear-gradient(90deg,rgba(255,201,92,.14),rgba(255,255,255,.03));color:#FFD58A}
+html[data-theme=dark] .together b{color:var(--gold)}
+html[data-theme=dark] .complete-card{background:linear-gradient(135deg,rgba(255,201,92,.16),rgba(108,126,224,.18))}
+html[data-theme=dark] .gift-bar{background:linear-gradient(120deg,rgba(255,201,92,.16) 0%,rgba(108,126,224,.14) 70%);border-color:rgba(255,255,255,.08)}
+html[data-theme=dark] .gift-bar .gift{background:var(--surf-3)}
+html[data-theme=dark] .admin-card{background:rgba(42,47,110,.55);border-color:rgba(166,176,255,.4)}
+html[data-theme=dark] .sheet{background:#181A42}
+html[data-theme=dark] .sheet-grip i{background:rgba(255,255,255,.22)}
+html[data-theme=dark] .x-btn{background:rgba(255,255,255,.08)}
+html[data-theme=dark] .sheet-foot{background:#1F2250}
+html[data-theme=dark] .dlg{background:#20234F}
+html[data-theme=dark] .sheet-backdrop,html[data-theme=dark] .dlg-wrap{background:rgba(5,6,20,.6)}
+html[data-theme=dark] .topic-img{background:var(--surf)}
+html[data-theme=dark] .topic-ph{background:linear-gradient(160deg,#1F2250,#26205A)}
+html[data-theme=dark] .react{background:rgba(255,255,255,.06)}
+html[data-theme=dark] .react.on{background:var(--peri-soft);border-color:rgba(166,176,255,.45)}
+html[data-theme=dark] .cmts{border-top-color:rgba(190,196,255,.2)}
+html[data-theme=dark] .cmt .body{background:rgba(255,255,255,.06)}
+html[data-theme=dark] .top-noti{background:rgba(32,35,82,.92);border-color:rgba(255,255,255,.12);box-shadow:0 16px 36px -14px rgba(0,0,0,.7)}
+html[data-theme=dark] .top-noti .ic{background:linear-gradient(145deg,rgba(255,201,92,.3),rgba(255,201,92,.14));box-shadow:none}
+html[data-theme=dark] .ledger-head{background:rgba(108,126,224,.14)}
+html[data-theme=dark] button.ledger-row:hover,html[data-theme=dark] .post-item:hover{background:rgba(108,126,224,.12)}
+html[data-theme=dark] .post-item:active{background:rgba(108,126,224,.2)}
+html[data-theme=dark] .fab{box-shadow:0 12px 26px -8px rgba(0,0,0,.7),0 0 0 4px rgba(255,255,255,.08)}
+html[data-theme=dark] .fab-help{background:linear-gradient(145deg,#545CDA,#7C88EE)}
+html[data-theme=dark] .push-ctl .st i{background:#4A4D78}
+html[data-theme=dark] .bank-stats .stat{border-color:rgba(255,255,255,.07)}
+html[data-theme=dark] .rf-a .lb{color:var(--peri-strong)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -677,6 +767,10 @@ body.typing .fab-help{opacity:0;pointer-events:none;transform:scale(.6)}
 <!-- ================= 앱 ================= -->
 <div id="app" hidden>
   <header class="topbar">
+    <button class="theme-btn" id="themeBtn" aria-label="다크 모드로 바꾸기" title="다크 모드로 바꾸기">
+      <svg class="i-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      <svg class="i-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+    </button>
     <div class="logo"><b>NO WAY? GOD'S WAY!</b><span>2026 CCC 경인금식수련회</span></div>
     <div class="top-actions">
       <button class="bell-btn" id="bellBtn" hidden aria-label="함께 쌓은 기도 알림 다시 보기">
@@ -851,6 +945,20 @@ function h(tag, attrs = {}, ...kids) {
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
 }
+/* 밝은 모드 ↔ 다크 모드 (이 기기에 저장) */
+function applyTheme(dark, animate = false) {
+  const root = document.documentElement;
+  if (animate) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 450); }
+  if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark ? '#111335' : '#CFE2F7';
+  const b = $('#themeBtn'); if (b) { const t = dark ? '밝은 모드로 바꾸기' : '다크 모드로 바꾸기'; b.setAttribute('aria-label', t); b.title = t; b.setAttribute('aria-pressed', dark); }
+}
+applyTheme(document.documentElement.dataset.theme === 'dark');
+$('#themeBtn').onclick = () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  applyTheme(dark, true);
+  try { localStorage.setItem('gp-theme', dark ? 'dark' : 'light'); } catch (e) {}
+};
 const params = new URLSearchParams(location.search);
 const PREVIEW = /^\d{4}-\d{2}-\d{2}$/.test(params.get('preview') || '') ? params.get('preview') : null;
 function kstToday() {
@@ -1683,7 +1791,7 @@ async function openAdminProgress() {
   const search = h('input', { class: 'input', placeholder: '이름·아이디·캠퍼스·순·학과 검색', style: 'height:44px' });
   const chips = h('div', { class: 'chips', style: 'margin:8px 0 6px' });
   const famChips = h('div', { class: 'chips', style: 'margin:0 0 6px' });
-  const chipStyle = on => on ? 'background:var(--indigo);color:#fff;border-color:var(--indigo)' : '';
+  const chipStyle = on => on ? 'background:var(--fill-strong);color:#fff;border-color:var(--fill-strong)' : '';
   const paintFam = () => {
     famChips.innerHTML = '';
     if (!families.length) return;
@@ -1695,7 +1803,7 @@ async function openAdminProgress() {
     chips.innerHTML = '';
     ['', ...campuses].forEach(c => {
       const on = campusFilter === c;
-      chips.append(h('button', { class: 'chip', style: on ? 'background:var(--indigo);color:#fff;border-color:var(--indigo)' : '', onclick: () => { campusFilter = c; paintChips(); paint(); } },
+      chips.append(h('button', { class: 'chip', style: on ? 'background:var(--fill-strong);color:#fff;border-color:var(--fill-strong)' : '', onclick: () => { campusFilter = c; paintChips(); paint(); } },
         c || '전체', ` ${c ? rows.filter(r => r.campus === c).length : n}`));
     });
   };
@@ -2049,7 +2157,9 @@ function prayerCard(r, onChange = null) {
         } }, '삭제하기'))
     });
   };
-  el.append(head, r.source ? h('div', { class: 'src-badge' }, h('span', { class: 'badge b-peri' }, '☕ ' + r.source)) : null, content, reactRow, reactSum, cmtBox);
+  el.append(head);
+  if (r.source) el.append(h('div', { class: 'src-badge' }, h('span', { class: 'badge b-peri' }, '☕ ' + r.source)));
+  el.append(content, reactRow, reactSum, cmtBox);
   return el;
 }
 
